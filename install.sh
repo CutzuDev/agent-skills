@@ -5,15 +5,17 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OS_NAME="$(uname -s)"
 FORCE_ALL_HARNESSES=0
 FORCE_ALL_OS=0
+FORCE_OVERWRITE=0
 ONLY_SKILLS=()
 
-# Skills that only work on macOS (skipped on Linux unless --all-os or --skill is given)
+# OS-specific skill filters (skipped on incompatible OS unless --all-os or --skill is given)
 MACOS_ONLY_SKILLS=("awake" "fan")
+LINUX_ONLY_SKILLS=("browser-use")
 
-is_macos_only() {
-  local name="$1"
-  for s in "${MACOS_ONLY_SKILLS[@]}"; do
-    [[ "$s" == "$name" ]] && return 0
+in_list() {
+  local needle="$1"; shift
+  for item in "$@"; do
+    [[ "$item" == "$needle" ]] && return 0
   done
   return 1
 }
@@ -28,6 +30,10 @@ while [[ $# -gt 0 ]]; do
       FORCE_ALL_OS=1
       shift
       ;;
+    --force)
+      FORCE_OVERWRITE=1
+      shift
+      ;;
     --skill)
       if [[ $# -lt 2 ]]; then
         echo "Error: --skill requires a skill name" >&2
@@ -37,10 +43,11 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: ./install.sh [--all] [--all-os] [--skill <name>]..."
+      echo "Usage: ./install.sh [--all] [--all-os] [--force] [--skill <name>]..."
       echo "  Detects installed AI agent harnesses and links compatible skills from this repo."
       echo "  --all          Link into all known harness directories even if not detected."
-      echo "  --all-os       Also link OS-specific skills (e.g., macOS awake/fan on Linux)."
+      echo "  --all-os       Also link OS-specific skills (macOS awake/fan, Linux browser-use)."
+      echo "  --force        Replace existing real (non-symlink) skill directories."
       echo "  --skill NAME   Install only the named skill(s) (repeatable)."
       exit 0
       ;;
@@ -75,9 +82,15 @@ if [[ ${#ONLY_SKILLS[@]} -gt 0 ]]; then
   done
 else
   for skill in "${ALL_SKILLS[@]}"; do
-    if [[ "$OS_NAME" != "Darwin" && "$FORCE_ALL_OS" -eq 0 ]] && is_macos_only "$skill"; then
-      SKIPPED_OS+=("$skill")
-      continue
+    if [[ "$FORCE_ALL_OS" -eq 0 ]]; then
+      if [[ "$OS_NAME" != "Darwin" ]] && in_list "$skill" "${MACOS_ONLY_SKILLS[@]}"; then
+        SKIPPED_OS+=("$skill")
+        continue
+      fi
+      if [[ "$OS_NAME" != "Linux" ]] && in_list "$skill" "${LINUX_ONLY_SKILLS[@]}"; then
+        SKIPPED_OS+=("$skill")
+        continue
+      fi
     fi
     SKILLS+=("$skill")
   done
@@ -89,7 +102,7 @@ if [[ ${#SKILLS[@]} -eq 0 ]]; then
 fi
 
 if [[ ${#SKIPPED_OS[@]} -gt 0 ]]; then
-  echo "Skipped macOS-only skills on $OS_NAME: ${SKIPPED_OS[*]} (use --all-os to include)"
+  echo "Skipped OS-specific skills on $OS_NAME: ${SKIPPED_OS[*]} (use --all-os to include)"
 fi
 
 for script in "$REPO_DIR"/*/scripts/*.py "$REPO_DIR"/*/scripts/*.mjs "$REPO_DIR"/*/scripts/*.sh; do
@@ -180,17 +193,26 @@ link_provider() {
   fi
 
   for skill in "${SKILLS[@]}"; do
-    ln -sfn "$REPO_DIR/$skill" "$target_dir/$skill"
-    echo "$name: linked $target_dir/$skill -> $REPO_DIR/$skill"
+    local dst="$target_dir/$skill"
+    if [[ -d "$dst" && ! -L "$dst" ]]; then
+      if [[ "$FORCE_OVERWRITE" -eq 1 ]]; then
+        rm -rf "$dst"
+      else
+        echo "$name: kept existing custom directory $dst (pass --force to replace)"
+        continue
+      fi
+    fi
+    ln -sfn "$REPO_DIR/$skill" "$dst"
+    echo "$name: linked $dst -> $REPO_DIR/$skill"
   done
 }
 
-link_provider "Antigravity"           is_installed_antigravity "$HOME/.gemini/config/skills"
+link_provider "Antigravity"        is_installed_antigravity "$HOME/.gemini/config/skills"
 if [[ "$FORCE_ALL_HARNESSES" -eq 1 ]] || is_installed_antigravity; then
   ensure_t3_antigravity_skills_json
 fi
-link_provider "Claude Code"           is_installed_claude      "$HOME/.claude/skills"
-link_provider "Codex"                 is_installed_codex       "$HOME/.codex/skills"
-link_provider "Shared Agents / Pi"    is_installed_agents      "$HOME/.agents/skills"
+link_provider "Claude Code"        is_installed_claude      "$HOME/.claude/skills"
+link_provider "Codex"              is_installed_codex       "$HOME/.codex/skills"
+link_provider "Shared Agents / Pi" is_installed_agents      "$HOME/.agents/skills"
 
 echo "Done. Skills available: ${SKILLS[*]}"

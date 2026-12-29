@@ -15,7 +15,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$MacOsOnly = @('awake', 'fan')
+$NonWindowsOnly = @('awake', 'fan', 'browser-use')
 
 $AllSkills = Get-ChildItem -Path $RepoDir -Directory |
   Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') } |
@@ -37,7 +37,7 @@ if ($Skill.Count -gt 0) {
   }
 } else {
   foreach ($s in $AllSkills) {
-    if (-not $AllOs -and ($MacOsOnly -contains $s)) {
+    if (-not $AllOs -and ($NonWindowsOnly -contains $s)) {
       $SkippedOs += $s
       continue
     }
@@ -46,7 +46,7 @@ if ($Skill.Count -gt 0) {
 }
 
 if ($SkippedOs.Count -gt 0) {
-  Write-Host "Skipped macOS-only skills on Windows: $($SkippedOs -join ', ') (use -AllOs to include)"
+  Write-Host "Skipped macOS/Linux-only skills on Windows: $($SkippedOs -join ', ') (use -AllOs to include)"
 }
 
 function Test-Antigravity {
