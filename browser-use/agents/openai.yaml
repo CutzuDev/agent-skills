@@ -1,8 +1,8 @@
 interface:
   display_name: "Browser Use"
-  short_description: "Control the host's persistent Edge/Chromium browser via Playwright MCP"
+  short_description: "Control a real persistent Edge/Chromium browser via Playwright MCP"
   brand_color: "#0078D4"
-  default_prompt: "Use $browser-use to open and inspect a page in this host's persistent browser."
+  default_prompt: "Use $browser-use to open and inspect a page in the persistent browser via Playwright MCP."
 
 policy:
   allow_implicit_invocation: true

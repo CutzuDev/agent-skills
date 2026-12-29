@@ -10,7 +10,6 @@ ONLY_SKILLS=()
 
 # OS-specific skill filters (skipped on incompatible OS unless --all-os or --skill is given)
 MACOS_ONLY_SKILLS=("awake" "fan")
-LINUX_ONLY_SKILLS=("browser-use")
 
 in_list() {
   local needle="$1"; shift
@@ -46,7 +45,7 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: ./install.sh [--all] [--all-os] [--force] [--skill <name>]..."
       echo "  Detects installed AI agent harnesses and links compatible skills from this repo."
       echo "  --all          Link into all known harness directories even if not detected."
-      echo "  --all-os       Also link OS-specific skills (macOS awake/fan, Linux browser-use)."
+      echo "  --all-os       Also link OS-specific skills (e.g., macOS awake/fan on Linux)."
       echo "  --force        Replace existing real (non-symlink) skill directories."
       echo "  --skill NAME   Install only the named skill(s) (repeatable)."
       exit 0
@@ -84,10 +83,6 @@ else
   for skill in "${ALL_SKILLS[@]}"; do
     if [[ "$FORCE_ALL_OS" -eq 0 ]]; then
       if [[ "$OS_NAME" != "Darwin" ]] && in_list "$skill" "${MACOS_ONLY_SKILLS[@]}"; then
-        SKIPPED_OS+=("$skill")
-        continue
-      fi
-      if [[ "$OS_NAME" != "Linux" ]] && in_list "$skill" "${LINUX_ONLY_SKILLS[@]}"; then
         SKIPPED_OS+=("$skill")
         continue
       fi

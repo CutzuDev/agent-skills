@@ -5,10 +5,7 @@ Global AI agent skills for **Antigravity**, **Claude Code**, **Codex**, and **Pi
 ## Cross-Platform Skills (macOS, Linux, Windows)
 
 - **[`vercel-token-pass`](./vercel-token-pass/SKILL.md)** — Check live **Vercel Token Pass** usage, remaining monthly allowance, 5-hour window cap, reset countdowns, and AI Gateway credit balance via `GET https://ai-gateway.vercel.sh/v1/credits` with fixed-width `[█···]` text progress bars (zero-dependency Node.js 18+ script; auto-reads `AI_GATEWAY_API_KEY` or Pi's `auth.json` without printing secrets).
-
-## Linux Headed-Browser Skills
-
-- **[`browser-use`](./browser-use/SKILL.md)** — Operate a persistent, non-headless Linux Edge or Chromium browser via Playwright MCP (CDP `127.0.0.1:9222`, `1920x1080`, live noVNC `:6080`) with bundled health/recovery (`browser-health.sh`), `ffmpeg` 1080p MP4 recording (`browser-record.sh`), Win11 UA init script (`playwright-win11-init.cjs`), and troubleshooting playbook (`references/edge-cases.md`). Auto-detects Edge vs Chromium and LAN IP at runtime (no hardcoded host IPs or credentials).
+- **[`browser-use`](./browser-use/SKILL.md)** — Operate a real, persistent **Microsoft Edge** or **Chromium** browser via Playwright MCP across **Windows & macOS** (Playwright MCP Bridge extension) and **Linux headless servers** (CDP `127.0.0.1:9222`, `1920x1080`, live noVNC `:6080`, plus bundled health/recovery, 1080p `ffmpeg` recording, Win11 UA init script, and edge-cases playbook).
 
 ## macOS Skills
 
