@@ -1,0 +1,10 @@
+# Compiled native helper (auto-compiled on first run by fan_ctl.py)
+fan/scripts/smc_fan
+*.tmp
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# macOS metadata
+.DS_Store
