@@ -2,50 +2,115 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FORCE_ALL=0
+OS_NAME="$(uname -s)"
+FORCE_ALL_HARNESSES=0
+FORCE_ALL_OS=0
+ONLY_SKILLS=()
 
-for arg in "$@"; do
-  case "$arg" in
-    --all) FORCE_ALL=1 ;;
+# Skills that only work on macOS (skipped on Linux unless --all-os or --skill is given)
+MACOS_ONLY_SKILLS=("awake" "fan")
+
+is_macos_only() {
+  local name="$1"
+  for s in "${MACOS_ONLY_SKILLS[@]}"; do
+    [[ "$s" == "$name" ]] && return 0
+  done
+  return 1
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --all)
+      FORCE_ALL_HARNESSES=1
+      shift
+      ;;
+    --all-os)
+      FORCE_ALL_OS=1
+      shift
+      ;;
+    --skill)
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --skill requires a skill name" >&2
+        exit 2
+      fi
+      ONLY_SKILLS+=("$2")
+      shift 2
+      ;;
     -h|--help)
-      echo "Usage: ./install.sh [--all]"
-      echo "  Detects installed AI agent harnesses and links all skills from this repo."
-      echo "  --all   Create and link into all known harness directories even if not detected."
+      echo "Usage: ./install.sh [--all] [--all-os] [--skill <name>]..."
+      echo "  Detects installed AI agent harnesses and links compatible skills from this repo."
+      echo "  --all          Link into all known harness directories even if not detected."
+      echo "  --all-os       Also link OS-specific skills (e.g., macOS awake/fan on Linux)."
+      echo "  --skill NAME   Install only the named skill(s) (repeatable)."
       exit 0
       ;;
     *)
-      echo "Unknown option: $arg" >&2
+      echo "Unknown option: $1" >&2
       exit 2
       ;;
   esac
 done
 
 # Auto-discover every top-level skill folder containing SKILL.md
-SKILLS=()
+ALL_SKILLS=()
 for skill_md in "$REPO_DIR"/*/SKILL.md; do
   [[ -f "$skill_md" ]] || continue
-  SKILLS+=("$(basename "$(dirname "$skill_md")")")
+  ALL_SKILLS+=("$(basename "$(dirname "$skill_md")")")
 done
 
-if [[ ${#SKILLS[@]} -eq 0 ]]; then
+if [[ ${#ALL_SKILLS[@]} -eq 0 ]]; then
   echo "Error: no skills found in $REPO_DIR" >&2
   exit 1
 fi
 
-for script in "$REPO_DIR"/*/scripts/*.py; do
+SKILLS=()
+SKIPPED_OS=()
+if [[ ${#ONLY_SKILLS[@]} -gt 0 ]]; then
+  for req in "${ONLY_SKILLS[@]}"; do
+    if [[ ! -f "$REPO_DIR/$req/SKILL.md" ]]; then
+      echo "Error: skill '$req' not found in $REPO_DIR" >&2
+      exit 1
+    fi
+    SKILLS+=("$req")
+  done
+else
+  for skill in "${ALL_SKILLS[@]}"; do
+    if [[ "$OS_NAME" != "Darwin" && "$FORCE_ALL_OS" -eq 0 ]] && is_macos_only "$skill"; then
+      SKIPPED_OS+=("$skill")
+      continue
+    fi
+    SKILLS+=("$skill")
+  done
+fi
+
+if [[ ${#SKILLS[@]} -eq 0 ]]; then
+  echo "No compatible skills selected for $OS_NAME." >&2
+  exit 1
+fi
+
+if [[ ${#SKIPPED_OS[@]} -gt 0 ]]; then
+  echo "Skipped macOS-only skills on $OS_NAME: ${SKIPPED_OS[*]} (use --all-os to include)"
+fi
+
+for script in "$REPO_DIR"/*/scripts/*.py "$REPO_DIR"/*/scripts/*.mjs "$REPO_DIR"/*/scripts/*.sh; do
   [[ -f "$script" ]] && chmod +x "$script"
 done
 
-if [[ "$(uname -s)" == "Darwin" && -f "$REPO_DIR/fan/scripts/smc_fan.c" ]]; then
-  if command -v clang >/dev/null 2>&1; then
-    echo "Compiling fan/scripts/smc_fan..."
-    clang -O2 -Wall -Wextra -Werror \
-      -framework IOKit -framework CoreFoundation \
-      "$REPO_DIR/fan/scripts/smc_fan.c" \
-      -o "$REPO_DIR/fan/scripts/smc_fan"
-  else
-    echo "Warning: clang not found; install Xcode Command Line Tools before using the fan skill." >&2
-  fi
+if [[ "$OS_NAME" == "Darwin" && -f "$REPO_DIR/fan/scripts/smc_fan.c" ]]; then
+  for skill in "${SKILLS[@]}"; do
+    if [[ "$skill" == "fan" ]]; then
+      if command -v clang >/dev/null 2>&1; then
+        echo "Compiling fan/scripts/smc_fan..."
+        clang -O2 -Wall -Wextra -Werror \
+          -framework IOKit -framework CoreFoundation \
+          "$REPO_DIR/fan/scripts/smc_fan.c" \
+          -o "$REPO_DIR/fan/scripts/smc_fan"
+      else
+        echo "Warning: clang not found; install Xcode Command Line Tools before using the fan skill." >&2
+      fi
+      break
+    fi
+  done
 fi
 
 is_installed_antigravity() {
@@ -62,8 +127,37 @@ is_installed_codex() {
   [[ -d "$HOME/.codex" ]] || command -v codex >/dev/null 2>&1
 }
 
+# ~/.agents/skills is natively discovered by Pi, Codex, and Agent Skills-compatible tools
 is_installed_agents() {
-  [[ -d "$HOME/.agents" ]]
+  [[ -d "$HOME/.agents" || -d "$HOME/.pi" ]] || command -v pi >/dev/null 2>&1
+}
+
+ensure_t3_antigravity_skills_json() {
+  local agy_root="$HOME/.t3/userdata/providers/antigravity"
+  [[ -d "$agy_root" ]] || return 0
+  command -v node >/dev/null 2>&1 || return 0
+
+  for inst_dir in "$agy_root"/*; do
+    [[ -d "$inst_dir" ]] || continue
+    local cfg_dir="$inst_dir/config"
+    local skills_json="$cfg_dir/skills.json"
+    mkdir -p "$cfg_dir"
+    node -e '
+      const fs = require("fs");
+      const file = process.argv[1];
+      const target = process.argv[2];
+      let doc = { entries: [] };
+      if (fs.existsSync(file)) {
+        try { doc = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
+      }
+      if (!Array.isArray(doc.entries)) doc.entries = [];
+      if (!doc.entries.some(e => e && e.path === target)) {
+        doc.entries.push({ path: target });
+        fs.writeFileSync(file, JSON.stringify(doc) + "\n", { encoding: "utf8", mode: 0o600 });
+        console.log("T3 Antigravity: registered " + target + " in " + file);
+      }
+    ' "$skills_json" "$HOME/.gemini/config/skills"
+  done
 }
 
 link_provider() {
@@ -71,7 +165,7 @@ link_provider() {
   local check_fn="$2"
   local target_dir="$3"
 
-  if [[ "$FORCE_ALL" -eq 0 ]] && ! "$check_fn"; then
+  if [[ "$FORCE_ALL_HARNESSES" -eq 0 ]] && ! "$check_fn"; then
     echo "Skipped $name (harness not detected)"
     return 0
   fi
@@ -91,9 +185,12 @@ link_provider() {
   done
 }
 
-link_provider "Antigravity"   is_installed_antigravity "$HOME/.gemini/config/skills"
-link_provider "Claude Code"   is_installed_claude      "$HOME/.claude/skills"
-link_provider "Codex"         is_installed_codex       "$HOME/.codex/skills"
-link_provider "Shared Agents" is_installed_agents      "$HOME/.agents/skills"
+link_provider "Antigravity"           is_installed_antigravity "$HOME/.gemini/config/skills"
+if [[ "$FORCE_ALL_HARNESSES" -eq 1 ]] || is_installed_antigravity; then
+  ensure_t3_antigravity_skills_json
+fi
+link_provider "Claude Code"           is_installed_claude      "$HOME/.claude/skills"
+link_provider "Codex"                 is_installed_codex       "$HOME/.codex/skills"
+link_provider "Shared Agents / Pi"    is_installed_agents      "$HOME/.agents/skills"
 
 echo "Done. Skills available: ${SKILLS[*]}"

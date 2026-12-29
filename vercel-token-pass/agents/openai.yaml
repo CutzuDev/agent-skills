@@ -1,0 +1,8 @@
+interface:
+  display_name: "Vercel Token Pass"
+  short_description: "Check live Vercel Token Pass usage, 5-hour window, and reset times"
+  brand_color: "#000000"
+  default_prompt: "Use $vercel-token-pass to check my current Vercel Token Pass limits and remaining allowance."
+
+policy:
+  allow_implicit_invocation: true
