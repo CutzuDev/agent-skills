@@ -13,11 +13,11 @@ cd ~/.gemini/config/skills
 ./install.sh
 ```
 
-`install.sh` compiles `fan/scripts/smc_fan` (using Xcode Command Line Tools `clang`) and symlinks both skills into:
-- `~/.gemini/config/skills/`
-- `~/.claude/skills/`
-- `~/.codex/skills/`
-- `~/.agents/skills/`
+`install.sh` compiles `fan/scripts/smc_fan` (using Xcode Command Line Tools `clang`), checks which agent harnesses are installed on the machine, and links all skills only into detected providers (pass `./install.sh --all` to force all targets):
+- **Antigravity** (`~/.gemini/config/skills/`) — detected via `~/.gemini`, T3 Antigravity provider, `agy`, or `gemini`
+- **Claude Code** (`~/.claude/skills/`) — detected via `~/.claude` or `claude`
+- **Codex** (`~/.codex/skills/`) — detected via `~/.codex` or `codex`
+- **Shared Agents** (`~/.agents/skills/`) — detected via `~/.agents`
 
 ## Quick Usage
 
