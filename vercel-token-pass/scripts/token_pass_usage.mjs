@@ -140,22 +140,12 @@ function formatPct(used, total) {
   return (used / total) * 100;
 }
 
-const PARTIAL_BLOCKS = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
-
 function progressBar(pct, width = 20) {
   if (pct === null || !Number.isFinite(pct)) return "[" + "?".repeat(width) + "]";
   const clamped = Math.max(0, Math.min(100, pct));
-  const exact = (clamped / 100) * width;
-  let full = Math.floor(exact);
-  let fracIdx = Math.floor((exact - full) * 8);
-  if (clamped > 0 && full === 0 && fracIdx === 0) fracIdx = 1;
-  if (full >= width) {
-    full = width;
-    fracIdx = 0;
-  }
-  const partial = fracIdx > 0 ? PARTIAL_BLOCKS[fracIdx] : "";
-  const empty = Math.max(0, width - full - (partial ? 1 : 0));
-  return `[${"█".repeat(full)}${partial}${"░".repeat(empty)}]`;
+  let filled = Math.round((clamped / 100) * width);
+  if (clamped > 0 && filled === 0) filled = 1;
+  return `[${"█".repeat(filled)}${"·".repeat(width - filled)}]`;
 }
 
 function formatRelative(iso) {

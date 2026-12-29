@@ -52,7 +52,7 @@ Resolve `<SKILL_DIR>` to the directory containing this `SKILL.md` (for example,
    ```
 
 3. **Report clearly to the user (always include text progress bars)**:
-   - Always render visual text progress bars (using the script's `[█…░]` bars verbatim in monospace/code format) so used % is immediately readable at a glance.
+   - Always render visual text progress bars (using the script's `[█…·]` bars verbatim in monospace/code format) so used % is immediately readable at a glance.
    - **Monthly pool:** text progress bar, percentage used, used / granted, remaining, and reset timestamp (with relative countdown).
    - **5-hour window** (present on the $5 Token Pass tier, capped at 20% of monthly allowance per 5-hour window; absent on uncapped tiers like Token Pass Plus): text progress bar, percentage used, used / limit, remaining, and window reset time.
    - **AI Gateway totals:** balance and total used.
