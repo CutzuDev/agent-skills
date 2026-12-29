@@ -20,6 +20,17 @@ SMC_BIN = Path(os.environ.get("FAN_SMC_BIN", str(SCRIPT_DIR / "smc_fan")))
 EXIT_PERM_DENIED = 13
 
 
+def _display_script_path() -> str:
+    resolved = str(Path(__file__).resolve())
+    home = str(Path.home())
+    if resolved.startswith(home + os.sep):
+        return "~" + resolved[len(home) :]
+    return resolved
+
+
+SCRIPT_CLI_PATH = _display_script_path()
+
+
 def ensure_macos() -> None:
     if platform.system() != "Darwin":
         raise SystemExit("Error: AppleSMC fan control is only available on macOS.")
@@ -83,7 +94,7 @@ def run_smc(args: list[str], require_root: bool = False) -> subprocess.Completed
         if "password is required" in probe.stderr.lower() or "a password is required" in probe.stderr.lower():
             raise PermissionError(
                 "Writing AppleSMC fan keys requires root privileges (sudo). "
-                "Re-run with sudo (e.g. `sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py ...`)."
+                f"Re-run with sudo (e.g. `sudo python3 {SCRIPT_CLI_PATH} ...`)."
             )
         return probe
 
@@ -514,7 +525,7 @@ def cmd_preset(preset: str) -> Any:
     return _handler
 
 
-GUIDE_TEXT = """Fan (macOS AppleSMC) Skill — Quick Guide
+GUIDE_TEXT = f"""Fan (macOS AppleSMC) Skill — Quick Guide
 ========================================
 
 Commands:
@@ -543,14 +554,14 @@ Other options:
   --json            Output machine-readable JSON
 
 CLI examples:
-  python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py status
-  sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set 50%
-  sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set 4000
-  sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set --left 3500 --right 4500
-  sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py max
-  sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py auto
-  python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set 50% --dry-run
-  python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py guide
+  python3 {SCRIPT_CLI_PATH} status
+  sudo python3 {SCRIPT_CLI_PATH} set 50%
+  sudo python3 {SCRIPT_CLI_PATH} set 4000
+  sudo python3 {SCRIPT_CLI_PATH} set --left 3500 --right 4500
+  sudo python3 {SCRIPT_CLI_PATH} max
+  sudo python3 {SCRIPT_CLI_PATH} auto
+  python3 {SCRIPT_CLI_PATH} set 50% --dry-run
+  python3 {SCRIPT_CLI_PATH} guide
 
 Agent / natural-language examples:
   - "$fan status"

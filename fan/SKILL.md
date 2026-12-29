@@ -20,8 +20,9 @@ IOKit, supporting both Apple Silicon (`flt ` + `Ftst` unlock) and Intel
 - [scripts/fan_ctl.py](./scripts/fan_ctl.py) — main Python 3 CLI
 - [scripts/smc_fan.c](./scripts/smc_fan.c) — native IOKit `AppleSMC` helper source (compiled to `scripts/smc_fan`)
 
-Canonical path:
-`~/.gemini/config/skills/fan/scripts/fan_ctl.py`
+Resolve `<SKILL_DIR>` to the directory containing this `SKILL.md` (for example,
+`~/.gemini/config/skills/fan`, `~/.claude/skills/fan`, `~/.codex/skills/fan`,
+or `~/.agents/skills/fan`).
 
 ## Workflow
 
@@ -45,35 +46,37 @@ Canonical path:
    - First check if `sudo -n` works (e.g., if the user configured a `sudoers` rule for `smc_fan` or has an active sudo timestamp).
    - If `sudo -n` fails in T3 Code, use `request_secret` (`delivery: "file"`) to obtain the user's sudo password (reusing the thread's valid sudo file if one already exists), then run:
      ```bash
-     sudo -S -p '' python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set 50% < "$SECRET_FILE"
+     sudo -S -p '' python3 "<SKILL_DIR>/scripts/fan_ctl.py" set 50% < "$SECRET_FILE"
      ```
    - Never ask for a sudo password in plain chat text.
 
 3. **Run the command**:
 
    ```bash
+   FAN="<SKILL_DIR>/scripts/fan_ctl.py"
+
    # Check current RPM, target RPM, min/max, mode, and Ftst (no sudo needed)
-   python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py status
+   python3 "$FAN" status
 
    # Set BOTH fans to 50% of their RPM range
-   sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set 50%
+   sudo python3 "$FAN" set 50%
 
    # Set BOTH fans to 4000 RPM
-   sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set 4000
+   sudo python3 "$FAN" set 4000
 
    # Set Left (Fan 0) and Right (Fan 1) fans to different speeds
-   sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set --left 3500 --right 4500
+   sudo python3 "$FAN" set --left 3500 --right 4500
 
    # Shortcuts for both fans
-   sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py max
-   sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py min
-   sudo python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py auto
+   sudo python3 "$FAN" max
+   sudo python3 "$FAN" min
+   sudo python3 "$FAN" auto
 
    # Preview SMC writes without root or hardware changes
-   python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py set 50% --dry-run
+   python3 "$FAN" set 50% --dry-run
 
    # Show quick usage guide
-   python3 ~/.gemini/config/skills/fan/scripts/fan_ctl.py guide
+   python3 "$FAN" guide
    ```
 
 4. **Verify and report**:

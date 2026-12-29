@@ -959,7 +959,17 @@ def cmd_restore_after(args: argparse.Namespace) -> int:
     return 0
 
 
-GUIDE_TEXT = """Awake (macOS Caffeinate) Skill — Quick Guide
+def _display_script_path() -> str:
+    resolved = str(Path(__file__).resolve())
+    home = str(Path.home())
+    if resolved.startswith(home + os.sep):
+        return "~" + resolved[len(home) :]
+    return resolved
+
+
+SCRIPT_CLI_PATH = _display_script_path()
+
+GUIDE_TEXT = f"""Awake (macOS Caffeinate) Skill — Quick Guide
 ============================================
 
 Commands:
@@ -995,16 +1005,16 @@ Other options:
   --json               (any)   Output machine-readable JSON
 
 CLI examples:
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --for 1h30m
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --until 18:00 --brightness 25% --restore-brightness
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --until 18:00 --mode system
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --indefinite
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py brightness 25%
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py brightness restore
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py status
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py stop
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py stop --all
-  python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py guide
+  python3 {SCRIPT_CLI_PATH} start --for 1h30m
+  python3 {SCRIPT_CLI_PATH} start --until 18:00 --brightness 25% --restore-brightness
+  python3 {SCRIPT_CLI_PATH} start --until 18:00 --mode system
+  python3 {SCRIPT_CLI_PATH} start --indefinite
+  python3 {SCRIPT_CLI_PATH} brightness 25%
+  python3 {SCRIPT_CLI_PATH} brightness restore
+  python3 {SCRIPT_CLI_PATH} status
+  python3 {SCRIPT_CLI_PATH} stop
+  python3 {SCRIPT_CLI_PATH} stop --all
+  python3 {SCRIPT_CLI_PATH} guide
 
 Agent / natural-language examples:
   - "Keep my Mac awake for 2 hours and dim brightness to 25%"

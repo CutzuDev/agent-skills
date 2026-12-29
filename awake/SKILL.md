@@ -18,12 +18,13 @@ never disturbs other applications' `caffeinate` assertions.
 
 ## Helper Script
 
-Use the bundled Python 3 helper script located alongside this skill:
+Use the bundled Python 3 helper script located alongside this `SKILL.md`:
 
 - [scripts/caffeinate_ctl.py](./scripts/caffeinate_ctl.py)
 
-Canonical path:
-`~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py`
+Resolve `<SKILL_DIR>` to the directory containing this `SKILL.md` (for example,
+`~/.gemini/config/skills/awake`, `~/.claude/skills/awake`,
+`~/.codex/skills/awake`, or `~/.agents/skills/awake`).
 
 ## Workflow
 
@@ -49,34 +50,36 @@ Canonical path:
 3. **Run the command**:
 
    ```bash
+   CTL="<SKILL_DIR>/scripts/caffeinate_ctl.py"
+
    # Keep awake for a time period
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --for 2h30m
+   python3 "$CTL" start --for 2h30m
 
    # Keep awake until a specific time and dim display to 25% (auto-restoring when done)
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --until 11:30 --brightness 25% --restore-brightness
+   python3 "$CTL" start --until 11:30 --brightness 25% --restore-brightness
 
    # Keep awake with display allowed to sleep
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --for 1h --mode system
+   python3 "$CTL" start --for 1h --mode system
 
    # Keep awake indefinitely until stopped
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py start --indefinite
+   python3 "$CTL" start --indefinite
 
    # Check, dim, or restore main display brightness directly (alias: dim)
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py brightness
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py brightness 25%
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py brightness restore
+   python3 "$CTL" brightness
+   python3 "$CTL" brightness 25%
+   python3 "$CTL" brightness restore
 
    # Check status (shows managed instance, brightness & any external caffeinate processes)
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py status
+   python3 "$CTL" status
 
    # Stop the agent-managed caffeinate instance (add --restore-brightness to restore saved brightness)
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py stop
+   python3 "$CTL" stop
 
    # Stop ALL caffeinate processes including unmanaged ones (ONLY if explicitly requested)
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py stop --all
+   python3 "$CTL" stop --all
 
    # Show the built-in quick guide (aliases: help, guide)
-   python3 ~/.gemini/config/skills/awake/scripts/caffeinate_ctl.py guide
+   python3 "$CTL" guide
    ```
 
 4. **Verify and report**:
