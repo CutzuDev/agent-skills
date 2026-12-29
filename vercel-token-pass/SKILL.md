@@ -51,9 +51,10 @@ Resolve `<SKILL_DIR>` to the directory containing this `SKILL.md` (for example,
    node "<SKILL_DIR>/scripts/token_pass_usage.mjs" guide
    ```
 
-3. **Report clearly to the user**:
-   - **Monthly pool:** used / granted, remaining, percentage used, and reset timestamp (with relative countdown).
-   - **5-hour window** (present on the $5 Token Pass tier, capped at 20% of monthly allowance per 5-hour window; absent on uncapped tiers like Token Pass Plus): used / limit, percentage used, and window reset time.
+3. **Report clearly to the user (always include text progress bars)**:
+   - Always render visual text progress bars (using the script's `[█…░]` bars verbatim in monospace/code format) so used % is immediately readable at a glance.
+   - **Monthly pool:** text progress bar, percentage used, used / granted, remaining, and reset timestamp (with relative countdown).
+   - **5-hour window** (present on the $5 Token Pass tier, capped at 20% of monthly allowance per 5-hour window; absent on uncapped tiers like Token Pass Plus): text progress bar, percentage used, used / limit, remaining, and window reset time.
    - **AI Gateway totals:** balance and total used.
    - If the user also wants the dashboard UI, point them to their Vercel Team → **AI Gateway → Token Pass** (`https://vercel.com/<team>/~/ai-gateway/token-pass`).
 
